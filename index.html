@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LTX-2 T2AV Benchmark</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #1a1a2e;
+  color: #e0e0e0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  padding: 40px 20px;
+}
+h1 {
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+  color: #fff;
+}
+.subtitle {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #888;
+  margin-bottom: 40px;
+}
+.prompt-box {
+  max-width: 1100px;
+  margin: 0 auto 40px;
+  background: #16213e;
+  border: 1px solid #2a2a4a;
+  border-radius: 8px;
+  padding: 16px 20px;
+  font-size: 0.85rem;
+  color: #aaa;
+  line-height: 1.6;
+}
+.prompt-box .label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #666;
+  margin-bottom: 8px;
+}
+table {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  border-collapse: separate;
+  border-spacing: 12px;
+}
+th {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ccc;
+  padding: 10px 8px;
+  text-align: center;
+  border-bottom: 1px solid #333;
+}
+th.row-header {
+  text-align: left;
+  width: 80px;
+  vertical-align: top;
+  padding-top: 16px;
+}
+td {
+  vertical-align: top;
+}
+.cell {
+  background: #16213e;
+  border: 1px solid #2a2a4a;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.cell video {
+  width: 100%;
+  display: block;
+  background: #000;
+}
+.cell-info {
+  padding: 10px 14px;
+}
+.cell-rating {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.cell-rating.best { color: #4ade80; }
+.cell-rating.good { color: #60a5fa; }
+.cell-rating.ok { color: #fbbf24; }
+.cell-time {
+  font-size: 0.8rem;
+  color: #888;
+}
+.cell-meta {
+  font-size: 0.7rem;
+  color: #666;
+  margin-top: 4px;
+}
+.note {
+  max-width: 1100px;
+  margin: 24px auto 0;
+  font-size: 0.75rem;
+  color: #555;
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<h1>LTX-2 Text-to-Audio-Video Benchmark</h1>
+<p class="subtitle">Warm-cache generation times (second run, models already in VRAM). RTX PRO 6000 Blackwell 96GB.</p>
+
+<div class="prompt-box">
+  <div class="label">Prompt</div>
+  A close-up shot of a young woman with auburn hair sitting at a wooden desk in a warmly lit study. She looks directly at the camera and says in a clear, friendly voice: <em>"Hello everyone, welcome to vMonad. Today I want to show you something really exciting about our new media generation platform."</em> Soft window light from the left, shallow depth of field, cinematic 50mm lens, natural skin tones, warm color grading.
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th class="row-header"></th>
+      <th>Native Distilled</th>
+      <th>Kijai Simple (Distilled)</th>
+      <th>Kijai Upscale (Distilled)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th class="row-header">T2AV</th>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="t2av/native_distilled.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating best">Best</div>
+            <div class="cell-time">14.8s</div>
+            <div class="cell-meta">1280x704 / 802 KB / with upscaler</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="t2av/kijai_simple.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating ok">Ok</div>
+            <div class="cell-time">8.5s</div>
+            <div class="cell-meta">640x352 / 781 KB / no upscaler</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="t2av/kijai_upscale.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating good">Good</div>
+            <div class="cell-time">29.5s</div>
+            <div class="cell-meta">1280x704 / 2.6 MB / 2-stage upscaler</div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <th class="row-header">TA2AV</th>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="ta2av/native_distilled.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating best">Best</div>
+            <div class="cell-time">28.7s</div>
+            <div class="cell-meta">1280x704 / 1.1 MB / with upscaler<br>Kino voice conditioned</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="ta2av/kijai_simple.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating ok">Worst</div>
+            <div class="cell-time">9.1s</div>
+            <div class="cell-meta">640x352 / 894 KB / no upscaler<br>Kino voice conditioned</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="ta2av/kijai_upscale.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating good">Ok</div>
+            <div class="cell-time">31.8s</div>
+            <div class="cell-meta">1280x704 / 2.6 MB / 2-stage upscaler<br>Kino voice conditioned</div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <th class="row-header">IT2AV</th>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="i2av/native_distilled.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating good">Good</div>
+            <div class="cell-time">23.9s</div>
+            <div class="cell-meta">1280x704 / 1.7 MB / 9.0s / with upscaler<br>Audio correct but not pleasant</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="i2av/kijai_simple.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating best">Best</div>
+            <div class="cell-time">39.6s</div>
+            <div class="cell-meta">1280x704 / 2.5 MB / 9.0s / no upscaler<br>Best audio quality</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="i2av/kijai_upscale.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating ok">Worst</div>
+            <div class="cell-time">29.1s</div>
+            <div class="cell-meta">1280x704 / 3.4 MB / 9.0s / 2-stage upscaler<br>Oversaturated, overexposed</div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <th class="row-header">ITA2AV</th>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="ita2av/native_distilled.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating best">Best</div>
+            <div class="cell-time">24.1s</div>
+            <div class="cell-meta">1280x704 / 1.8 MB / with upscaler<br>Kino voice conditioned</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="ita2av/kijai_simple.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating ok">Worst</div>
+            <div class="cell-time">9.2s</div>
+            <div class="cell-meta">640x352 / 1.1 MB / no upscaler<br>Kino voice conditioned</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="ita2av/kijai_upscale.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating ok">Worst</div>
+            <div class="cell-time">30.0s</div>
+            <div class="cell-meta">1280x704 / 3.4 MB / 2-stage upscaler<br>Better than simple but still poor</div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <th class="row-header">V2V Ext</th>
+      <td colspan="3">
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="v2v/runexx_speech.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating best">RuneXX Workflow (Adopted)</div>
+            <div class="cell-meta">
+              Flawless video extension using RuneXX workflow with LoRA at -0.3 + LTX2_NAG + LTX2AudioLatentNormalizingSampling.<br>
+              Chainable for infinite extension (tested 3 iterations: 5s -> 14.7s -> 24.4s -> 34s).<br>
+              Audio: LTX-2 native (gibberish) -- requires TTS mux for real speech.<br>
+              Saved to: comfynative/workflows/video_ltx2_v2v_extend_runexx.json
+            </div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <th class="row-header">FFLF</th>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="fflf/native_stg_lipsync.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating best">Best (Candidate)</div>
+            <div class="cell-time">~42s</div>
+            <div class="cell-meta">
+              1280x768 / 7.6s / STGGuiderAdvanced + LTXVAddGuide.<br>
+              Lip sync works via cross-modal STG guidance (layer 29).<br>
+              Known issue: garbled text overlay artifacts (revisit prompt engineering).<br>
+              Saved to: comfynative/workflows/video_ltx2_fflf_stg_lipsync.json
+            </div>
+          </div>
+        </div>
+      </td>
+      <td colspan="2">
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="fflf/kijai_upscale.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating ok">Worst</div>
+            <div class="cell-time">123.4s</div>
+            <div class="cell-meta">
+              768x1280 (portrait!) / 8.0s / 2-stage upscale pipeline.<br>
+              Dimension swap bug: WIDTH/HEIGHT labels reversed in workflow nodes.<br>
+              Identity drift: upscale pass only conditions on first frame, loses last frame identity.<br>
+              Audio: garbage (CFGGuider + EmptyLatentAudio, no cross-modal STG coupling).<br>
+              Generates completely different person from input frames.
+            </div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <th class="row-header">FMLF</th>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="fmlf/native_fmlf.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating best">Best</div>
+            <div class="cell-time">57.4s</div>
+            <div class="cell-meta">
+              1280x768 / 7.6s / Single-stage, 25 nodes.<br>
+              3 chained LTXVAddGuide (first=1.0, mid=0.5, last=0.8) + CFGGuider cfg=1.<br>
+              Correct orientation, smooth transitions between keyframes.<br>
+              Saved to: comfynative/workflows/video_ltx2_fmlf_native.json
+            </div>
+          </div>
+        </div>
+      </td>
+      <td colspan="2">
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="fmlf/kijai_fmlf.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating ok">Worst</div>
+            <div class="cell-time">111.6s</div>
+            <div class="cell-meta">
+              768x1280 (portrait!) / 8.0s / 2-stage, 62 nodes.<br>
+              Same dimension swap bug as FFLF.<br>
+              Uses LTXVAddGuideMulti (kijai-specific).
+            </div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <th class="row-header">V2A Foley</th>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="v2a/native_starwars.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating best">Best</div>
+            <div class="cell-time">24.7s</div>
+            <div class="cell-meta">
+              854x478 / 5.0s / Single-stage native pipeline.<br>
+              Better prompt adherence than Kijai.<br>
+              Prompt: "Starwars army of soldiers walking"<br>
+              Saved to: comfynative/workflows/video_ltx2_v2a_foley_native.json
+            </div>
+          </div>
+        </div>
+      </td>
+      <td colspan="2">
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="v2a/kijai_starwars.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating ok">Ok</div>
+            <div class="cell-time">60.9s</div>
+            <div class="cell-meta">
+              854x478 / 5.0s / 2-stage + LoopingSampler + AudioNorm.<br>
+              Weaker prompt adherence. Same RuneXX V2A Foley pipeline.<br>
+              Slower due to LTXVLoopingSampler refinement pass.
+            </div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <th class="row-header">Talking Avatar</th>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="avatar/native_avatar_best.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating best">Best</div>
+            <div class="cell-time">54.1s</div>
+            <div class="cell-meta">
+              1280x768 / 7.6s / Single-stage, full resolution.<br>
+              LTXVImgToVideo + CFGGuider cfg=1 + Camera Control LoRA.<br>
+              Qwen3 TTS voice clone audio muxed post-generation.<br>
+              No transitions, strong identity lock, clean output.<br>
+              23 nodes (vs 58 kijai). Only 1 third-party dep: TTS.<br>
+              Saved to: comfynative/workflows/video_ltx2_talking_avatar_native.json
+            </div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="avatar/kijai_noupscale_tts.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating ok">Ok</div>
+            <div class="cell-time">~40s</div>
+            <div class="cell-meta">
+              640x384 / 6.0s / Stage 1 only (upscale bypassed).<br>
+              Lip sync works but low resolution, not sharp.<br>
+              Upscale pass causes dithering + destroys audio.<br>
+              Workflow had 2 broken connections in API JSON.
+            </div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="cell">
+          <video controls loop preload="metadata">
+            <source src="avatar/kijai_avatar_tts_mux.mp4" type="video/mp4">
+          </video>
+          <div class="cell-info">
+            <div class="cell-rating ok">Worst</div>
+            <div class="cell-time">85.2s</div>
+            <div class="cell-meta">
+              1280x768 / 6.0s / 2-stage with upscale.<br>
+              Dithering artifacts from upscale pass.<br>
+              Model audio destroyed by stage 2 sampling.
+            </div>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="prompt-box" style="margin-top: 20px;">
+  <div class="label">Source Image (I2AV row)</div>
+  <img src="image.png" style="max-width: 320px; border-radius: 6px; border: 1px solid #333; margin-top: 8px;">
+</div>
+
+<div class="prompt-box" style="margin-top: 20px;">
+  <div class="label">RuneXX Community Workflows</div>
+  <a href="latest_rune/index.html" style="color: #60a5fa; font-size: 0.9rem;">
+    View RuneXX LTX-2 Workflows Benchmark (16/22 succeeded)
+  </a>
+  <div style="font-size: 0.75rem; color: #666; margin-top: 6px;">
+    All 22 workflows from <a href="https://huggingface.co/RuneXX/LTX-2-Workflows" style="color:#60a5fa">RuneXX/LTX-2-Workflows</a>
+    on HuggingFace, auto-converted and submitted with same test inputs.
+  </div>
+</div>
+
+<div class="note">
+  All workflows use LTX-2 19B distilled FP8 model at 25fps. Audio generated natively by LTX-2 from prompt text (not TTS).
+  Timing is wall-clock for the second run with models warm in VRAM. First run includes model loading.
+  T2AV = text only. IT2AV = image + text input. ITA2AV = image + text + audio input (Kino voice conditioned).<br>
+  ITA2AV uses MelBandRoFormer vocal extraction + SetLatentNoiseMask to preserve voice through sampling.
+</div>
+
+</body>
+</html>

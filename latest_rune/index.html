@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RuneXX LTX-2 Workflows Benchmark</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #1a1a2e;
+  color: #e0e0e0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  padding: 40px 20px;
+}
+h1 {
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+  color: #fff;
+}
+.subtitle {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #888;
+  margin-bottom: 40px;
+}
+.back-link {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.back-link a {
+  color: #60a5fa;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+.grid {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: #16213e;
+  border: 1px solid #2a2a4a;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.card.failed {
+  opacity: 0.5;
+}
+.card video {
+  width: 100%;
+  display: block;
+  background: #000;
+}
+.card-info {
+  padding: 12px 14px;
+}
+.card-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ccc;
+  margin-bottom: 6px;
+  word-break: break-all;
+}
+.card-status {
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.card-status.success { color: #4ade80; }
+.card-status.error { color: #f87171; }
+.card-status.skipped { color: #fbbf24; }
+.card-time {
+  font-size: 0.75rem;
+  color: #888;
+}
+.card-error {
+  font-size: 0.7rem;
+  color: #f87171;
+  margin-top: 4px;
+  word-break: break-all;
+}
+.summary {
+  max-width: 1400px;
+  margin: 30px auto 0;
+  padding: 16px 20px;
+  background: #16213e;
+  border: 1px solid #2a2a4a;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #aaa;
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<h1>RuneXX LTX-2 Workflows Benchmark</h1>
+<p class="subtitle">All 22 RuneXX workflows from <a href="https://huggingface.co/RuneXX/LTX-2-Workflows" style="color:#60a5fa">HuggingFace</a>. RTX PRO 6000 Blackwell 96GB.</p>
+<div class="back-link"><a href="../index.html">Back to Main Benchmark</a></div>
+
+<div class="grid" id="results"></div>
+
+<div class="summary" id="summary"></div>
+
+<script>
+fetch('outputs/results.json')
+  .then(r => r.json())
+  .then(results => {
+    const grid = document.getElementById('results');
+    let success = 0, failed = 0, skipped = 0;
+
+    results.forEach(r => {
+      const card = document.createElement('div');
+      card.className = 'card' + (r.status !== 'success' ? ' failed' : '');
+
+      let videoHtml = '';
+      if (r.outputs && r.outputs.length > 0) {
+        const lastOut = r.outputs[r.outputs.length - 1];
+        videoHtml = `<video controls loop preload="metadata">
+          <source src="outputs/${lastOut}" type="video/mp4">
+        </video>`;
+      }
+
+      const statusClass = r.status === 'success' ? 'success' :
+                          r.status === 'skipped' ? 'skipped' : 'error';
+      const title = r.workflow.replace('.json', '').replace(/_/g, ' ');
+      const errorHtml = r.errors && r.errors.length > 0
+        ? `<div class="card-error">${r.errors[0].substring(0, 120)}</div>` : '';
+
+      card.innerHTML = `
+        ${videoHtml}
+        <div class="card-info">
+          <div class="card-title">${title}</div>
+          <div class="card-status ${statusClass}">${r.status}</div>
+          <div class="card-time">${r.time > 0 ? r.time + 's' : ''}</div>
+          ${errorHtml}
+        </div>
+      `;
+      grid.appendChild(card);
+
+      if (r.status === 'success') success++;
+      else if (r.status === 'skipped') skipped++;
+      else failed++;
+    });
+
+    document.getElementById('summary').innerHTML =
+      `<strong>Results:</strong> ${success} succeeded, ${failed} failed, ${skipped} skipped out of ${results.length} workflows.<br>
+       <strong>Failed reasons:</strong> Missing model files (gemma fp8, GGUF quantized models), missing custom nodes (Reroute, ChatterboxVC), validation errors.<br>
+       <strong>Source:</strong> <a href="https://huggingface.co/RuneXX/LTX-2-Workflows" style="color:#60a5fa">RuneXX/LTX-2-Workflows</a> on HuggingFace.`;
+  });
+</script>
+
+</body>
+</html>

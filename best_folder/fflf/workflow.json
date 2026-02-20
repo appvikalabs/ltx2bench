@@ -1,0 +1,308 @@
+{
+  "ckpt": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "ltx-2-19b-distilled.safetensors"
+    }
+  },
+  "clip": {
+    "class_type": "LTXVGemmaCLIPModelLoader",
+    "inputs": {
+      "gemma_path": "gemma-3-12b-it-qat-q4_0-unquantized/model-00001-of-00005.safetensors",
+      "ltxv_path": "ltx-2-19b-distilled.safetensors",
+      "max_length": 1024
+    }
+  },
+  "pos": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "A young woman with auburn hair sits at an outdoor cafe table on a bright sunny day. She looks directly at the camera with a warm smile. In a clear, friendly voice she speaks, saying 'I have Starbucks coffee. It is really delicious.' Shallow depth of field, urban street scene, soft golden light, cinematic close-up framing.",
+      "clip": [
+        "clip",
+        0
+      ]
+    }
+  },
+  "neg": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "blurry, low quality, static, different person",
+      "clip": [
+        "clip",
+        0
+      ]
+    }
+  },
+  "cond": {
+    "class_type": "LTXVConditioning",
+    "inputs": {
+      "positive": [
+        "pos",
+        0
+      ],
+      "negative": [
+        "neg",
+        0
+      ],
+      "frame_rate": 25.0
+    }
+  },
+  "empty": {
+    "class_type": "EmptyLTXVLatentVideo",
+    "inputs": {
+      "width": 1280,
+      "height": 768,
+      "length": 225,
+      "batch_size": 1
+    }
+  },
+  "guide_first": {
+    "class_type": "LTXVAddGuide",
+    "inputs": {
+      "positive": [
+        "cond",
+        0
+      ],
+      "negative": [
+        "cond",
+        1
+      ],
+      "vae": [
+        "ckpt",
+        2
+      ],
+      "latent": [
+        "empty",
+        0
+      ],
+      "image": [
+        "first_img",
+        0
+      ],
+      "frame_idx": 0,
+      "strength": 1.0
+    }
+  },
+  "guide_last": {
+    "class_type": "LTXVAddGuide",
+    "inputs": {
+      "positive": [
+        "guide_first",
+        0
+      ],
+      "negative": [
+        "guide_first",
+        1
+      ],
+      "vae": [
+        "ckpt",
+        2
+      ],
+      "latent": [
+        "guide_first",
+        2
+      ],
+      "image": [
+        "last_img",
+        0
+      ],
+      "frame_idx": -1,
+      "strength": 1.0
+    }
+  },
+  "first_img": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "fflf_first.png"
+    }
+  },
+  "last_img": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "fflf_last_edited.png"
+    }
+  },
+  "audio_vae": {
+    "class_type": "LTXVAudioVAELoader",
+    "inputs": {
+      "ckpt_name": "ltx-2-19b-distilled.safetensors"
+    }
+  },
+  "empty_audio": {
+    "class_type": "LTXVEmptyLatentAudio",
+    "inputs": {
+      "frame_rate": 25,
+      "batch_size": 1,
+      "frames_number": 225,
+      "audio_vae": [
+        "audio_vae",
+        0
+      ]
+    }
+  },
+  "concat_av": {
+    "class_type": "LTXVConcatAVLatent",
+    "inputs": {
+      "video_latent": [
+        "guide_last",
+        2
+      ],
+      "audio_latent": [
+        "empty_audio",
+        0
+      ]
+    }
+  },
+  "preset": {
+    "class_type": "STGAdvancedPresets",
+    "inputs": {
+      "preset": "13b Distilled"
+    }
+  },
+  "guider": {
+    "class_type": "STGGuiderAdvanced",
+    "inputs": {
+      "model": [
+        "ckpt",
+        0
+      ],
+      "positive": [
+        "guide_last",
+        0
+      ],
+      "negative": [
+        "guide_last",
+        1
+      ],
+      "skip_steps_sigma_threshold": 0.998,
+      "cfg_star_rescale": true,
+      "sigmas": "1.0, 0.9933, 0.9850, 0.9767, 0.9008, 0.6180",
+      "cfg_values": "8, 6, 6, 4, 3, 1",
+      "stg_scale_values": "4, 4, 3, 2, 1, 0",
+      "stg_rescale_values": "1, 1, 1, 1, 1, 1",
+      "stg_layers_indices": "[29], [29], [29], [29], [29], [29]",
+      "preset": [
+        "preset",
+        0
+      ]
+    }
+  },
+  "sampler": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "sigmas": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "model": [
+        "ckpt",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": 8,
+      "denoise": 1.0
+    }
+  },
+  "noise": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    }
+  },
+  "sample": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "noise",
+        0
+      ],
+      "guider": [
+        "guider",
+        0
+      ],
+      "sampler": [
+        "sampler",
+        0
+      ],
+      "sigmas": [
+        "sigmas",
+        0
+      ],
+      "latent_image": [
+        "concat_av",
+        0
+      ]
+    }
+  },
+  "separate": {
+    "class_type": "LTXVSeparateAVLatent",
+    "inputs": {
+      "av_latent": [
+        "sample",
+        0
+      ]
+    }
+  },
+  "decode": {
+    "class_type": "VAEDecodeTiled",
+    "inputs": {
+      "samples": [
+        "separate",
+        0
+      ],
+      "vae": [
+        "ckpt",
+        2
+      ],
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 4096,
+      "temporal_overlap": 8
+    }
+  },
+  "trim_frames": {
+    "class_type": "GetImageRangeFromBatch",
+    "inputs": {
+      "images": [
+        "decode",
+        0
+      ],
+      "start_index": 0,
+      "num_frames": 191
+    }
+  },
+  "audio_decode": {
+    "class_type": "LTXVAudioVAEDecode",
+    "inputs": {
+      "samples": [
+        "separate",
+        1
+      ],
+      "audio_vae": [
+        "audio_vae",
+        0
+      ]
+    }
+  },
+  "save": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": [
+        "trim_frames",
+        0
+      ],
+      "audio": [
+        "audio_decode",
+        0
+      ],
+      "frame_rate": 25.0,
+      "loop_count": 0,
+      "filename_prefix": "fflf_stg_speech",
+      "format": "video/h264-mp4",
+      "pingpong": false,
+      "save_output": true
+    }
+  }
+}
